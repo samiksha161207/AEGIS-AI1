@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGIS AI — React Live Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React 18 & Babel for standalone instant browser execution without Node/npm -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyberNavy: '#050A18',
+            cyberPanel: '#0B132B',
+            cyberCard: '#111D3C',
+            cyberBorder: '#1E3A5F',
+            cyberCyan: '#00F5D4',
+            cyberBlue: '#00A8FF',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#050A18] text-slate-100 min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function App() {
+      const [tab, setTab] = useState('dashboard');
+      const [scenario, setScenario] = useState('Legitimate Flash Crowd');
+      const [detectResult, setDetectResult] = useState(null);
+      const [loading, setLoading] = useState(false);
+
+      const scenarios = [
+        'Normal Banking Activity',
+        'Legitimate Flash Crowd',
+        'SYN-Labelled Demonstration Pattern',
+        'UDP-Labelled Demonstration Pattern',
+        'DNS-Labelled Demonstration Pattern',
+        'Unfamiliar Synthetic Pattern',
+      ];
+
+      const runDetection = () => {
+        setLoading(true);
+        setTimeout(() => {
+          let dominant = 'BENIGN';
+          let conf = 0.94;
+          let state = 'NORMAL_TRAFFIC';
+          let anom = 4.2;
+          let risk = 'LOW';
+          let action = 'Allow traffic normally and monitor baseline telemetry.';
+
+          if (scenario === 'Legitimate Flash Crowd') {
+            dominant = 'BENIGN';
+            conf = 0.91;
+            state = 'FLASH_CROWD_LIKELY';
+            anom = 6.5;
+            risk = 'MODERATE';
+            action = 'Preserve customer access! Activate capacity-aware scaling and queuing. Do NOT block traffic.';
+          } else if (scenario.includes('SYN')) {
+            dominant = 'SYN';
+            conf = 0.98;
+            state = 'SUSPICIOUS_SURGE';
+            anom = 82.0;
+            risk = 'HIGH';
+            action = 'Enable SYN cookies on ingress balancers, reduce backlog timeouts, enforce per-IP SYN shaping.';
+          } else if (scenario.includes('UDP')) {
+            dominant = 'UDP';
+            conf = 0.99;
+            state = 'SUSPICIOUS_SURGE';
+            anom = 94.0;
+            risk = 'HIGH';
+            action = 'Drop unauthenticated UDP at edge border, activate upstream volumetric scrubbing.';
+          } else if (scenario.includes('DNS')) {
+            dominant = 'DNS';
+            conf = 0.97;
+            state = 'SUSPICIOUS_SURGE';
+            anom = 88.0;
+            risk = 'HIGH';
+            action = 'Apply Response Rate Limiting (RRL), audit open resolvers, drop oversized UDP/53 replies.';
+          } else if (scenario.includes('Unfamiliar')) {
+            dominant = 'BENIGN';
+            conf = 0.62;
+            state = 'UNKNOWN_PATTERN';
+            anom = 76.0;
+            risk = 'ELEVATED';
+            action = 'Continue passive observation, escalate telemetry to SOC tier-2 for investigation.';
+          }
+
+          setDetectResult({ dominant, conf, state, anom, risk, action });
+          setLoading(false);
+        }, 600);
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* Header Navbar */}
+          <nav className="bg-[#070E22]/95 border-b border-[#1E3A5F] px-6 py-3.5 flex justify-between items-center sticky top-0 z-50">
+            <div className="flex items-center space-x-3">
+              <span className="text-2xl">🛡️</span>
+              <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#00F5D4] to-[#00A8FF]">
+                AEGIS AI (React Frontend)
+              </span>
+            </div>
+            <div className="flex space-x-2">
+              {['dashboard', 'detection', 'flashcrowd', 'xai', 'mitigation'].map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setTab(t)}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium capitalize transition ${
+                    tab === t ? 'bg-[#00A8FF]/20 text-[#00F5D4] border border-[#00F5D4]/40' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </nav>
+
+          {/* Main Body */}
+          <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+            {tab === 'dashboard' && (
+              <div className="space-y-6">
+                <div className="p-6 rounded-xl bg-[#0B132B] border border-[#1E3A5F] border-l-4 border-l-[#00F5D4]">
+                  <h1 className="text-2xl font-bold text-white">📡 Security Command Center</h1>
+                  <p className="text-[#00F5D4] text-sm">Real-time DDoS Classification & Behavioral Flash Crowd Triage</p>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="p-4 rounded-xl bg-[#0B132B] border border-[#1E3A5F] border-t-2 border-t-[#00A8FF]">
+                    <span className="text-xs uppercase text-slate-400 font-mono">Analyzed Flows</span>
+                    <div className="text-2xl font-bold text-white mt-1">1,200</div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-[#0B132B] border border-[#1E3A5F] border-t-2 border-t-emerald-400">
+                    <span className="text-xs uppercase text-slate-400 font-mono">Benign Preserved</span>
+                    <div className="text-2xl font-bold text-emerald-400 mt-1">300</div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-[#0B132B] border border-[#1E3A5F] border-t-2 border-t-rose-500">
+                    <span className="text-xs uppercase text-slate-400 font-mono">Suspicious Floods</span>
+                    <div className="text-2xl font-bold text-rose-400 mt-1">900</div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-[#0B132B] border border-[#1E3A5F] border-t-2 border-t-[#00F5D4]">
+                    <span className="text-xs uppercase text-slate-400 font-mono">Engine Status</span>
+                    <div className="text-2xl font-bold text-[#00F5D4] mt-1">ACTIVE</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab === 'detection' && (
+              <div className="space-y-6">
+                <div className="p-6 rounded-xl bg-[#0B132B] border border-[#1E3A5F] border-l-4 border-l-[#00A8FF]">
+                  <h2 className="text-xl font-bold text-white">⚡ Live Traffic Triage Simulator</h2>
+                  <p className="text-[#00A8FF] text-sm">Select demonstration scenarios and evaluate real-time model triage.</p>
+                </div>
+
+                <div className="p-6 rounded-xl bg-[#0B132B] border border-[#1E3A5F] flex flex-wrap gap-4 items-end">
+                  <div className="flex-1 min-w-[300px]">
+                    <label className="block text-xs font-mono uppercase text-slate-400 mb-2">Select Scenario</label>
+                    <select
+                      value={scenario}
+                      onChange={(e) => setScenario(e.target.value)}
+                      className="w-full bg-[#111D3C] border border-[#1E3A5F] rounded-lg p-2.5 text-white"
+                    >
+                      {scenarios.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <button
+                    onClick={runDetection}
+                    disabled={loading}
+                    className="py-2.5 px-6 rounded-lg bg-gradient-to-r from-[#00A8FF] to-[#00F5D4] text-[#050A18] font-bold shadow-lg"
+                  >
+                    {loading ? 'Evaluating...' : '🚀 Execute Live Detection'}
+                  </button>
+                </div>
+
+                {detectResult && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="p-4 bg-[#0B132B] rounded-xl border border-[#1E3A5F]">
+                        <span className="text-xs text-slate-400">Predicted Vector</span>
+                        <div className="text-2xl font-bold text-white">{detectResult.dominant}</div>
+                        <span className="text-xs text-[#00A8FF]">{(detectResult.conf * 100).toFixed(1)}% confidence</span>
+                      </div>
+                      <div className="p-4 bg-[#0B132B] rounded-xl border border-[#1E3A5F]">
+                        <span className="text-xs text-slate-400">FlashCrowd State</span>
+                        <div className="text-lg font-bold text-[#00F5D4]">{detectResult.state}</div>
+                      </div>
+                      <div className="p-4 bg-[#0B132B] rounded-xl border border-[#1E3A5F]">
+                        <span className="text-xs text-slate-400">Anomaly Rate</span>
+                        <div className="text-2xl font-bold text-amber-300">{detectResult.anom}%</div>
+                      </div>
+                      <div className="p-4 bg-[#0B132B] rounded-xl border border-[#1E3A5F]">
+                        <span className="text-xs text-slate-400">Risk Level</span>
+                        <div className="text-2xl font-bold text-rose-400">{detectResult.risk}</div>
+                      </div>
+                    </div>
+
+                    <div className="p-5 rounded-xl bg-[#0B132B] border border-[#1E3A5F] space-y-2">
+                      <h3 className="text-base font-bold text-emerald-400">🛡️ Recommended Mitigation Advisory</h3>
+                      <p className="text-white bg-[#111D3C] p-3 rounded-lg border border-[#1E3A5F]">
+                        {detectResult.action}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tab === 'flashcrowd' && (
+              <div className="p-6 rounded-xl bg-[#0B132B] border border-[#1E3A5F] space-y-4">
+                <h2 className="text-xl font-bold text-emerald-400">👥 FlashCrowd Behavioral Discrimination</h2>
+                <p className="text-slate-300 text-sm">
+                  Legitimate customer flash crowds exhibit high session entropy, diverse URLs, natural packet-rate variance, and balanced bidirectional SYN/ACK handshakes.
+                  Coordinated DDoS floods show flat packet rates, repetitive payloads, and heavily skewed unacknowledged SYN counts.
+                </p>
+              </div>
+            )}
+
+            {tab === 'xai' && (
+              <div className="p-6 rounded-xl bg-[#0B132B] border border-[#1E3A5F] space-y-4">
+                <h2 className="text-xl font-bold text-[#8B5CF6]">🧠 SHAP Explainability Engine</h2>
+                <p className="text-slate-300 text-sm">
+                  Top driving features identified by SHAP TreeExplainer across CIC-DDoS2019:
+                </p>
+                <div className="space-y-2 font-mono text-xs">
+                  <div className="flex justify-between p-2 bg-[#111D3C] rounded">
+                    <span>flow_packets_s</span>
+                    <span className="text-[#00F5D4]">0.4120</span>
+                  </div>
+                  <div className="flex justify-between p-2 bg-[#111D3C] rounded">
+                    <span>syn_flag_count</span>
+                    <span className="text-[#00F5D4]">0.3845</span>
+                  </div>
+                  <div className="flex justify-between p-2 bg-[#111D3C] rounded">
+                    <span>flow_duration</span>
+                    <span className="text-[#00F5D4]">0.2980</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab === 'mitigation' && (
+              <div className="p-6 rounded-xl bg-[#0B132B] border border-[#1E3A5F] space-y-4">
+                <h2 className="text-xl font-bold text-[#F59E0B]">🛡️ Advisory Playbooks</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  <div className="p-4 bg-[#111D3C] rounded-lg border border-[#1E3A5F]">
+                    <h4 className="font-bold text-rose-400 mb-2">SYN Flood Defense</h4>
+                    <p className="text-slate-300">Enable SYN cookies, shorten half-open timeouts, enforce per-IP rate limits.</p>
+                  </div>
+                  <div className="p-4 bg-[#111D3C] rounded-lg border border-[#1E3A5F]">
+                    <h4 className="font-bold text-emerald-400 mb-2">Flash Crowd Preservation</h4>
+                    <p className="text-slate-300">Do not block users. Activate auto-scaling and customer waiting room queuing.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
